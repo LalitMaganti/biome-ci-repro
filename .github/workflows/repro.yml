@@ -21,10 +21,10 @@ jobs:
           repository: biomejs/biome
           ref: 32ada578902142266f56e5250362e32fed1f27c3
           persist-credentials: false
-      - name: Patch insta (before = insta master b7c0255, after = nextest-workspace-root de283f3)
+      - name: Patch insta (before = insta master b7c0255, after = nextest-workspace-root cb32bff)
         shell: bash
         run: |
-          if [ "${{ matrix.variant }}" = before ]; then rev=b7c02557c4706e983596e83500593c6a117841f4; else rev=de283f3dba068b6d7d69640e279469d1cf1f4db0; fi
+          if [ "${{ matrix.variant }}" = before ]; then rev=b7c02557c4706e983596e83500593c6a117841f4; else rev=cb32bffdcee9b978cc4043680f0cd60286519096; fi
           printf '\n[patch.crates-io]\ninsta = { git = "https://github.com/LalitMaganti/insta", rev = "%s" }\n' "$rev" >> Cargo.toml
           tail -3 Cargo.toml
       - name: Runner hardware and upstream Windows env
