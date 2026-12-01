@@ -27,9 +27,11 @@ jobs:
           if [ "${{ matrix.variant }}" = before ]; then rev=b7c02557c4706e983596e83500593c6a117841f4; else rev=de283f3dba068b6d7d69640e279469d1cf1f4db0; fi
           printf '\n[patch.crates-io]\ninsta = { git = "https://github.com/LalitMaganti/insta", rev = "%s" }\n' "$rev" >> Cargo.toml
           tail -3 Cargo.toml
-      - name: Runner hardware
+      - name: Runner hardware and upstream Windows env
         shell: bash
-        run: nproc || echo $NUMBER_OF_PROCESSORS
+        run: |
+          nproc || echo $NUMBER_OF_PROCESSORS
+          if [ "$RUNNER_OS" = Windows ]; then echo CARGO_PROFILE_TEST_DEBUG=0 >> "$GITHUB_ENV"; fi
       - name: Install toolchain
         shell: bash
         run: rustup show
@@ -39,13 +41,11 @@ jobs:
       - name: Build tests (not timed)
         shell: bash
         env:
-          CARGO_PROFILE_TEST_DEBUG: ${{ runner.os == 'Windows' && '0' || '' }}
           CARGO_INCREMENTAL: '0'
         run: cargo nextest run --workspace --no-run
       - name: Run tests (timed)
         shell: bash
         env:
-          CARGO_PROFILE_TEST_DEBUG: ${{ runner.os == 'Windows' && '0' || '' }}
           CARGO_INCREMENTAL: '0'
         run: |
           s=$(date +%s)
